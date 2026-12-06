@@ -1,5 +1,5 @@
 import LogoutButton from "@/app/components/LogoutButton";
-
+import Link from "next/link";
 export const dynamic = "force-dynamic";
 
 export default function LibrarianHome() {
@@ -8,6 +8,9 @@ export default function LibrarianHome() {
       <div className="flex justify-end">
         <LogoutButton />
       </div>
+       <Link href="/librarian/circulation" className="inline-block mt-4 text-blue-600 underline">
+       Circulation desk
+       </Link>
       <h1 className="text-2xl font-bold">Librarian dashboard</h1>
     </main>
   );
