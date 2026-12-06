@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { getSession } from "@/lib/session";
 import { sql } from "@/lib/db";
 import LogoutButton from "@/app/components/LogoutButton";
+import Link from "next/link";
 export const dynamic = "force-dynamic";
 
 export default async function MemberHome() {
@@ -19,6 +20,9 @@ export default async function MemberHome() {
         <LogoutButton />
       </div>
       <h1 className="text-2xl font-bold">Welcome, {m?.full_name}</h1>
+      <Link href="/member/catalogue" className="inline-block mt-4 text-blue-600 underline">
+       Search the catalogue
+      </Link>
       <p>{m?.category_name}: {m?.books_out} of {m?.max_books} books out</p>
       {m?.on_hold && (
         <p className="text-red-600">Your borrowing is on hold: please return overdue books.</p>
