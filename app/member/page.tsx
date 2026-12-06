@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/session";
 import { sql } from "@/lib/db";
-
+import LogoutButton from "@/app/components/LogoutButton";
 export const dynamic = "force-dynamic";
 
 export default async function MemberHome() {
@@ -15,6 +15,9 @@ export default async function MemberHome() {
 
   return (
     <main className="p-8 space-y-2 text-gray-900">
+      <div className="flex justify-end">
+        <LogoutButton />
+      </div>
       <h1 className="text-2xl font-bold">Welcome, {m?.full_name}</h1>
       <p>{m?.category_name}: {m?.books_out} of {m?.max_books} books out</p>
       {m?.on_hold && (
