@@ -124,3 +124,49 @@ BEGIN
   INSERT INTO fine (loan_id, amount, reason) VALUES (p_loan_id, v_price, p_kind);
   RETURN v_price;
 END $$ LANGUAGE plpgsql;
+
+
+
+
+
+
+
+
+
+
+
+
+
+CREATE FUNCTION register_member(
+  p_category_name TEXT, p_erp_id TEXT, p_full_name TEXT, p_email TEXT, p_phone TEXT,
+  p_password TEXT, p_program TEXT, p_batch_year INT,
+  p_department TEXT, p_designation TEXT, p_contract_end DATE
+) RETURNS INT AS $$
+DECLARE v_cat INT; v_type TEXT; v_id INT;
+BEGIN
+  SELECT category_id, member_type INTO v_cat, v_type
+  FROM member_category WHERE category_name = p_category_name;
+  IF NOT FOUND THEN RAISE EXCEPTION 'Unknown membership category'; END IF;
+  IF length(p_password) < 8 THEN
+    RAISE EXCEPTION 'Password must be at least 8 characters';
+  END IF;
+
+  INSERT INTO library_member (category_id, erp_id, full_name, email, phone)
+  VALUES (v_cat, p_erp_id, p_full_name, p_email, p_phone)
+  RETURNING member_id INTO v_id;
+
+  IF v_type = 'Student' THEN
+    INSERT INTO student (member_id, program, batch_year) VALUES (v_id, p_program, p_batch_year);
+  ELSIF v_type = 'Faculty' THEN
+    INSERT INTO faculty (member_id, department, designation, contract_end_date)
+    VALUES (v_id, p_department, p_designation, p_contract_end);
+  ELSE
+    INSERT INTO staff (member_id, department, designation)
+    VALUES (v_id, p_department, p_designation);
+  END IF;
+
+  INSERT INTO app_user (username, password_hash, role, member_id)
+  VALUES (p_erp_id, crypt(p_password, gen_salt('bf', 10)), 'member', v_id);
+
+  RETURN v_id;
+END $$ LANGUAGE plpgsql;
