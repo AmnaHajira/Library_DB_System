@@ -11,6 +11,9 @@ export default function LibrarianHome() {
        <Link href="/librarian/circulation" className="inline-block mt-4 text-blue-600 underline">
        Circulation desk
        </Link>
+       <Link href="/librarian/fines" className="inline-block mt-4 ml-4 text-blue-600 underline">
+      Fines
+      </Link>
       <h1 className="text-2xl font-bold">Librarian dashboard</h1>
     </main>
   );

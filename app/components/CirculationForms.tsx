@@ -7,6 +7,7 @@ export default function CirculationForms() {
   const [erpId, setErpId] = useState("");
   const [issueAcc, setIssueAcc] = useState("");
   const [returnAcc, setReturnAcc] = useState("");
+  const [otherAcc, setOtherAcc] = useState("");
   const [msg, setMsg] = useState<{ text: string; ok: boolean } | null>(null);
 
   async function submit(url: string, body: object) {
@@ -45,6 +46,26 @@ export default function CirculationForms() {
           <button className="bg-green-600 text-white rounded px-4"
                   onClick={() => submit("/api/librarian/return", { accessionNo: returnAcc })}>
             Return
+          </button>
+        </div>
+      </div>
+
+      <div className="border rounded-lg p-4 bg-white space-y-3">
+        <h2 className="font-semibold">Renew, or report lost / damaged</h2>
+        <div className="flex gap-2 flex-wrap">
+          <input className={input} placeholder="Accession no" value={otherAcc}
+                 onChange={(e) => setOtherAcc(e.target.value)} />
+          <button className="bg-blue-600 text-white rounded px-4"
+                  onClick={() => submit("/api/librarian/renew", { accessionNo: otherAcc })}>
+            Renew
+          </button>
+          <button className="bg-orange-600 text-white rounded px-4"
+                  onClick={() => submit("/api/librarian/lost", { accessionNo: otherAcc, kind: "Lost" })}>
+            Lost
+          </button>
+          <button className="bg-red-600 text-white rounded px-4"
+                  onClick={() => submit("/api/librarian/lost", { accessionNo: otherAcc, kind: "Damaged" })}>
+            Damaged
           </button>
         </div>
       </div>
