@@ -58,7 +58,7 @@ export default async function Catalogue({
           <li key={b.bib_id} className="border rounded-lg p-4 bg-white">
             <div className="flex justify-between gap-4">
               <div>
-                <p className="font-semibold">{b.title}</p>
+                <Link href={`/member/catalogue/${b.bib_id}`} className="font-semibold underline">{b.title}</Link>
                 <p className="text-sm text-gray-600">{b.authors || "Unknown author"}</p>
                 <p className="text-xs text-gray-500">
                   {b.category} · ISBN {b.isbn}

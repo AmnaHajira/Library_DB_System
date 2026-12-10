@@ -16,6 +16,9 @@ export default function LibrarianHome() {
       </Link>
 <Link href="/librarian/members" className="inline-block mt-4 ml-4 text-blue-600 underline">Members</Link>
 <Link href="/librarian/reports" className="inline-block mt-4 ml-4 text-blue-600 underline">Reports</Link>
+<Link href="/librarian/catalogue" className="inline-block mt-4 ml-4 text-blue-600 underline">
+  Manage catalogue
+</Link>
       <h1 className="text-2xl font-bold">Librarian dashboard</h1>
     </main>
   );

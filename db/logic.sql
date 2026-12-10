@@ -170,3 +170,93 @@ BEGIN
 
   RETURN v_id;
 END $$ LANGUAGE plpgsql;
+
+
+
+
+
+
+
+
+-- 1. When a member borrows a title they reserved, their reservation becomes Fulfilled.
+--    (Replaces the existing function body; the trigger itself stays as is.)
+CREATE OR REPLACE FUNCTION loan_after_insert() RETURNS trigger AS $$
+BEGIN
+  UPDATE book SET status = 'Issued' WHERE book_id = NEW.book_id;
+  UPDATE reservation SET status = 'Fulfilled'
+  WHERE member_id = NEW.member_id AND status = 'Pending'
+    AND bib_id = (SELECT bib_id FROM book WHERE book_id = NEW.book_id);
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+-- 2. Pending reservations past their expiry date become Expired.
+CREATE FUNCTION expire_reservations() RETURNS INT AS $$
+DECLARE n INT;
+BEGIN
+  UPDATE reservation SET status = 'Expired'
+  WHERE status = 'Pending' AND expires_on < CURRENT_DATE;
+  GET DIAGNOSTICS n = ROW_COUNT;
+  RETURN n;
+END $$ LANGUAGE plpgsql;
+
+-- 3. Reserve a title (only when no copy is available)
+CREATE FUNCTION reserve_title(p_member INT, p_bib INT) RETURNS INT AS $$
+DECLARE v_status TEXT; v_avail INT; v_id INT;
+BEGIN
+  PERFORM expire_reservations();
+  SELECT status INTO v_status FROM library_member WHERE member_id = p_member;
+  IF v_status IS DISTINCT FROM 'Active' THEN RAISE EXCEPTION 'Member is not active'; END IF;
+  IF NOT EXISTS (SELECT 1 FROM bib WHERE bib_id = p_bib) THEN
+    RAISE EXCEPTION 'Title not found';
+  END IF;
+
+  SELECT COUNT(*) INTO v_avail FROM book WHERE bib_id = p_bib AND status = 'Available';
+  IF v_avail > 0 THEN
+    RAISE EXCEPTION 'Copies are available now, so this title cannot be reserved';
+  END IF;
+
+  IF EXISTS (SELECT 1 FROM loan l JOIN book b ON b.book_id = l.book_id
+             WHERE l.member_id = p_member AND b.bib_id = p_bib AND l.return_date IS NULL) THEN
+    RAISE EXCEPTION 'You already have a copy of this title';
+  END IF;
+
+  INSERT INTO reservation (member_id, bib_id) VALUES (p_member, p_bib)
+  RETURNING reservation_id INTO v_id;
+  RETURN v_id;
+END $$ LANGUAGE plpgsql;
+
+-- 4. Add a title with its publisher and authors in one transaction.
+--    p_authors is a comma-separated list of names.
+CREATE FUNCTION add_bib(
+  p_publisher TEXT, p_isbn TEXT, p_title TEXT, p_edition TEXT, p_year INT,
+  p_category TEXT, p_language TEXT, p_pages INT, p_call TEXT, p_authors TEXT
+) RETURNS INT AS $$
+DECLARE v_pub INT; v_bib INT; v_name TEXT; v_auth INT; v_n INT := 0;
+BEGIN
+  IF coalesce(trim(p_title), '') = '' THEN RAISE EXCEPTION 'Title is required'; END IF;
+  IF coalesce(trim(p_publisher), '') = '' THEN RAISE EXCEPTION 'Publisher is required'; END IF;
+
+  SELECT publisher_id INTO v_pub FROM publisher WHERE lower(name) = lower(trim(p_publisher));
+  IF NOT FOUND THEN
+    INSERT INTO publisher (name) VALUES (trim(p_publisher)) RETURNING publisher_id INTO v_pub;
+  END IF;
+
+  INSERT INTO bib (publisher_id, isbn, title, edition, publication_year, category, language, pages, call_number)
+  VALUES (v_pub, p_isbn, trim(p_title), p_edition, p_year, p_category,
+          coalesce(nullif(trim(p_language), ''), 'English'), p_pages, p_call)
+  RETURNING bib_id INTO v_bib;
+
+  FOREACH v_name IN ARRAY string_to_array(coalesce(p_authors, ''), ',') LOOP
+    v_name := trim(v_name);
+    CONTINUE WHEN v_name = '';
+    SELECT author_id INTO v_auth FROM author WHERE lower(full_name) = lower(v_name) LIMIT 1;
+    IF NOT FOUND THEN
+      INSERT INTO author (full_name) VALUES (v_name) RETURNING author_id INTO v_auth;
+    END IF;
+    INSERT INTO bib_author (bib_id, author_id) VALUES (v_bib, v_auth) ON CONFLICT DO NOTHING;
+    v_n := v_n + 1;
+  END LOOP;
+
+  IF v_n = 0 THEN RAISE EXCEPTION 'At least one author is required'; END IF;
+  RETURN v_bib;
+END $$ LANGUAGE plpgsql;

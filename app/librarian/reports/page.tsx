@@ -23,6 +23,18 @@ export default async function Reports() {
     FROM v_fine_detail WHERE paid_status = 'Unpaid'
     GROUP BY member_id, erp_id, full_name ORDER BY total DESC`;
 
+    await sql`SELECT expire_reservations()`;
+  const reservations = await sql`
+    SELECT r.reservation_id, m.erp_id, m.full_name, bb.title,
+           to_char(r.reserved_on, 'YYYY-MM-DD') AS reserved_on,
+           to_char(r.expires_on, 'YYYY-MM-DD') AS expires_on,
+           (SELECT COUNT(*) FROM book b WHERE b.bib_id = r.bib_id AND b.status = 'Available') AS available
+    FROM reservation r
+    JOIN library_member m ON m.member_id = r.member_id
+    JOIN bib bb ON bb.bib_id = r.bib_id
+    WHERE r.status = 'Pending'
+    ORDER BY r.reserved_on`;
+
   const popular = await sql`
     SELECT bb.title, COUNT(*) AS times_borrowed
     FROM loan l
@@ -114,6 +126,28 @@ export default async function Reports() {
               {popular.map((p) => (
                 <tr key={p.title} className="border-t">
                   <td className="p-2">{p.title}</td><td className="p-2">{p.times_borrowed}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </section>
+          <section className="space-y-2">
+        <h2 className="text-lg font-semibold">Pending reservations</h2>
+        {reservations.length === 0 ? <Empty text="No pending reservations." /> : (
+          <table className="w-full text-sm border">
+            <thead className="bg-gray-100"><tr>
+              <th className={th}>Member</th><th className={th}>Title</th><th className={th}>Reserved</th>
+              <th className={th}>Expires</th><th className={th}>Copy available?</th>
+            </tr></thead>
+            <tbody>
+              {reservations.map((r) => (
+                <tr key={r.reservation_id} className="border-t">
+                  <td className="p-2">{r.full_name} ({r.erp_id})</td>
+                  <td className="p-2">{r.title}</td>
+                  <td className="p-2">{r.reserved_on}</td>
+                  <td className="p-2">{r.expires_on}</td>
+                  <td className="p-2">{Number(r.available) > 0 ? "Yes, hold it for them" : "No"}</td>
                 </tr>
               ))}
             </tbody>

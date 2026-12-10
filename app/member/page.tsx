@@ -26,6 +26,9 @@ export default async function MemberHome() {
        <Link href="/member/loans" className="inline-block mt-4 ml-4 text-blue-600 underline">
         My loans and fines
        </Link>
+       <Link href="/member/reservations" className="inline-block mt-4 ml-4 text-blue-600 underline">
+  My reservations
+</Link>
       <p>{m?.category_name}: {m?.books_out} of {m?.max_books} books out</p>
       {m?.on_hold && (
         <p className="text-red-600">Your borrowing is on hold: please return overdue books.</p>
