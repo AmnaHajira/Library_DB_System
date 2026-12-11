@@ -21,12 +21,16 @@ export default function RenewButton({ loanId }: { loanId: number }) {
   }
 
   return (
-    <div>
-      <button onClick={renew} disabled={busy}
-              className="text-sm bg-blue-600 text-white rounded px-3 py-1 disabled:opacity-50">
-        Renew
+    <div className="flex flex-col items-end">
+      <button
+        onClick={renew}
+        disabled={busy}
+        className="rounded-lg bg-amber-950 px-4 py-1.5 text-sm font-semibold text-white shadow-md transition-colors hover:bg-black focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-400 disabled:cursor-not-allowed disabled:opacity-50"
+      >
+        {busy ? "Renewing..." : "Renew"}
       </button>
-      {msg && <p className="text-xs mt-1 text-gray-700">{msg}</p>}
+      {msg && <p className="mt-1 max-w-[12rem] text-xs text-amber-900">{msg}</p>}
     </div>
   );
 }
+

@@ -3,10 +3,19 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 
 export default function ActionButton({
-  url, method = "POST", body, label, confirmText, className = "bg-blue-600",
+  url,
+  method = "POST",
+  body,
+  label,
+  confirmText,
+  className = "bg-amber-950 hover:bg-black",
 }: {
-  url: string; method?: string; body: object; label: string;
-  confirmText?: string; className?: string;
+  url: string;
+  method?: string;
+  body: object;
+  label: string;
+  confirmText?: string;
+  className?: string;
 }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -27,12 +36,23 @@ export default function ActionButton({
   }
 
   return (
-    <div>
-      <button onClick={run} disabled={busy}
-              className={`text-sm text-white rounded px-3 py-1 disabled:opacity-50 ${className}`}>
-        {label}
+    <div className="flex flex-col items-end">
+      <button
+        onClick={run}
+        disabled={busy}
+        className={`rounded-lg px-4 py-1.5 text-sm font-semibold text-white shadow-md transition-colors focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-400 disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
+      >
+        {busy ? "Please wait..." : label}
       </button>
-      {msg && <p className={`text-xs mt-1 ${msg.ok ? "text-green-700" : "text-red-600"}`}>{msg.text}</p>}
+      {msg && (
+        <p
+          className={`mt-1 max-w-[12rem] text-xs font-medium ${
+            msg.ok ? "text-green-800" : "text-red-700"
+          }`}
+        >
+          {msg.text}
+        </p>
+      )}
     </div>
   );
 }

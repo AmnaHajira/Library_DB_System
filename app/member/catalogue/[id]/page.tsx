@@ -40,43 +40,112 @@ export default async function TitleDetails({ params }: { params: Promise<{ id: s
       AND status = 'Pending' AND expires_on >= CURRENT_DATE`;
 
   const available = Number(t.available_copies);
-  const row = (k: string, v: unknown) =>
-    v ? <p><span className="text-gray-500">{k}:</span> {String(v)}</p> : null;
+  const pending = Number(queue[0].n);
+
+  const details: [string, unknown][] = [
+    ["Publisher", t.publisher],
+    ["Edition", t.edition],
+    ["Year", t.publication_year],
+    ["Subject", t.category],
+    ["Language", t.language],
+    ["Pages", t.pages],
+    ["ISBN", t.isbn],
+    ["Call number", t.call_number],
+  ];
 
   return (
-    <main className="max-w-3xl mx-auto p-8 space-y-4 text-gray-900">
-      <Link href="/member/catalogue" className="text-sm underline text-gray-600">← Catalogue</Link>
-      <h1 className="text-2xl font-bold">{t.title}</h1>
-      <p className="text-gray-700">{authors.map((a) => a.full_name).join(", ") || "Unknown author"}</p>
+    <main className="min-h-screen bg-gradient-to-br from-yellow-300 via-amber-400 to-amber-900 p-6 sm:p-10 text-amber-950">
+      <div className="mx-auto max-w-3xl space-y-8">
+        {/* Top bar: title on the left, back button on the right */}
+        <header className="flex flex-wrap items-center justify-between gap-4">
+          <h1 className="text-3xl font-bold sm:text-4xl">Book details</h1>
+          <Link
+            href="/member/catalogue"
+            className="rounded-lg bg-amber-950 px-5 py-2.5 font-semibold text-white shadow-md transition-colors hover:bg-black focus:outline-none focus-visible:ring-4 focus-visible:ring-white"
+          >
+            ← Back to catalogue
+          </Link>
+        </header>
 
-      <div className="text-sm space-y-1">
-        {row("Publisher", t.publisher)}
-        {row("Edition", t.edition)}
-        {row("Year", t.publication_year)}
-        {row("Subject", t.category)}
-        {row("Language", t.language)}
-        {row("Pages", t.pages)}
-        {row("ISBN", t.isbn)}
-        {row("Call number", t.call_number)}
+        {/* Title, author and availability */}
+        <section className="space-y-4 rounded-xl bg-white p-5 shadow-md sm:p-6">
+          <div>
+            <h2 className="text-2xl font-bold">{t.title}</h2>
+            <p className="mt-1 text-amber-900">
+              {authors.map((a) => a.full_name).join(", ") || "Unknown author"}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <span
+              className={`rounded-full px-4 py-1.5 text-sm font-semibold ${
+                available > 0
+                  ? "bg-green-100 text-green-800"
+                  : "bg-red-100 text-red-700"
+              }`}
+            >
+              {available} of {t.total_copies} copies available
+            </span>
+            {pending > 0 && (
+              <span className="rounded-full bg-amber-100 px-4 py-1.5 text-sm font-medium text-amber-900">
+                {pending} pending reservation{pending === 1 ? "" : "s"}
+              </span>
+            )}
+          </div>
+        </section>
+
+        {/* Details */}
+        <section className="rounded-xl bg-white p-5 shadow-md sm:p-6">
+          <h2 className="mb-4 text-xl font-semibold">Details</h2>
+          <dl className="grid gap-3 sm:grid-cols-2">
+            {details
+              .filter(([, v]) => v)
+              .map(([k, v]) => (
+                <div
+                  key={k}
+                  className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3"
+                >
+                  <dt className="text-xs font-semibold uppercase tracking-wide text-amber-800">
+                    {k}
+                  </dt>
+                  <dd className="mt-0.5 font-medium">{String(v)}</dd>
+                </div>
+              ))}
+          </dl>
+        </section>
+
+        {/* Borrow / reserve */}
+        {((s.memberId !== null && available === 0 && Number(t.total_copies) > 0) ||
+          available > 0) && (
+          <section className="space-y-3 rounded-xl bg-white p-5 shadow-md sm:p-6">
+            <h2 className="text-xl font-semibold">
+              {available > 0 ? "Borrow this book" : "Reserve this book"}
+            </h2>
+
+            {available > 0 && (
+              <p className="text-amber-900">
+                Ask at the circulation desk to borrow a copy.
+              </p>
+            )}
+
+            {s.memberId !== null && available === 0 && Number(t.total_copies) > 0 && (
+              mine.length > 0 ? (
+                <p className="inline-block rounded-lg bg-green-100 px-4 py-2 font-semibold text-green-800">
+                  You have reserved this title.
+                </p>
+              ) : (
+                <div className="[&>div]:items-start">
+                  <ActionButton
+                    url="/api/member/reservations"
+                    body={{ bibId }}
+                    label="Reserve this title"
+                  />
+                </div>
+              )
+            )}
+          </section>
+        )}
       </div>
-
-      <p className={available > 0 ? "text-green-700 font-medium" : "text-red-600 font-medium"}>
-        {available} of {t.total_copies} copies available
-      </p>
-      {Number(queue[0].n) > 0 && (
-        <p className="text-sm text-gray-600">{queue[0].n} pending reservation(s) for this title</p>
-      )}
-
-      {s.memberId !== null && available === 0 && Number(t.total_copies) > 0 && (
-        mine.length > 0 ? (
-          <p className="text-sm text-blue-700">You have reserved this title.</p>
-        ) : (
-          <ActionButton url="/api/member/reservations" body={{ bibId }} label="Reserve this title" />
-        )
-      )}
-      {available > 0 && (
-        <p className="text-sm text-gray-600">Ask at the circulation desk to borrow a copy.</p>
-      )}
     </main>
   );
 }
