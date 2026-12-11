@@ -1,36 +1,71 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
-
-## Getting Started
-
-First, run the development server:
-
+# Library Management System
+ 
+A web-based library management system built with [Next.js](https://nextjs.org) and PostgreSQL. It has two roles: **members** (students, faculty, staff) who browse the catalogue, reserve books and track their loans and fines, and **librarians** who manage the collection, members and circulation.
+ 
+**Live site:** https://library-db-system.vercel.app/
+ 
+## Features
+ 
+### Members
+- Log in with an ERP ID and password
+- Browse the catalogue and view book details (authors, publisher, availability)
+- Reserve a title when no copies are available
+- View and cancel reservations
+- View current loans, renew books, and see borrowing history
+- View fines and the unpaid total
+ 
+### Librarians
+- Add new titles and individual copies
+- Register new members
+- Issue, return and renew books
+- Report books as lost or damaged
+- Mark fines as paid
+ 
+## Tech Stack
+ 
+- [Next.js](https://nextjs.org) (App Router) with TypeScript
+- Tailwind CSS
+- PostgreSQL
+- Deployed on [Vercel](https://vercel.com)
+ 
+## Getting Started (Local)
+ 
+### 1. Install dependencies
+ 
+```bash
+npm install
+```
+ 
+### 2. Set up environment variables
+ 
+Create a `.env.local` file in the project root and add your database connection string and any other secrets the app needs. The exact variable names are used in `lib/db.ts` and `lib/session.ts`.
+ 
+### 3. Run the development server
+ 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
+ 
+Open [http://localhost:3000](http://localhost:3000). The home page redirects to the login page.
+ 
+### 4. Test a production build (optional)
+ 
+```bash
+npm run build
+npm start
+```
+ 
+The app is again available at [http://localhost:3000](http://localhost:3000). `npm run build` is only needed for this step, since `npm run dev` does not require a build.
+ 
+## Deployment
+ 
+The app is deployed on Vercel at https://library-db-system.vercel.app/. Every push to the main branch triggers a new deployment. Make sure the same environment variables used locally are also set in the Vercel project settings.
+ 
+## Scripts
+ 
+| Command         | Description                          |
+| --------------- | ------------------------------------ |
+| `npm run dev`   | Start the development server         |
+| `npm run build` | Create a production build            |
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+ 
