@@ -35,46 +35,74 @@ export default async function Catalogue({
     ORDER BY v.title`;
 
   return (
-    <main className="max-w-3xl mx-auto p-8 space-y-6 text-gray-900">
-      <Link href="/member" className="text-sm underline text-gray-600">
-        ← Back
-      </Link>
-      <h1 className="text-2xl font-bold">Library Catalogue</h1>
+    <main className="min-h-screen bg-gradient-to-br from-yellow-300 via-amber-400 to-amber-900 p-6 sm:p-10 text-amber-950">
+      <div className="mx-auto max-w-3xl space-y-8">
+        {/* Top bar: title on the left, back button on the right */}
+        <header className="flex flex-wrap items-center justify-between gap-4">
+          <h1 className="text-3xl font-bold sm:text-4xl">Library catalogue</h1>
+          <Link
+            href="/member"
+            className="rounded-lg bg-amber-950 px-5 py-2.5 font-semibold text-white shadow-md transition-colors hover:bg-black focus:outline-none focus-visible:ring-4 focus-visible:ring-white"
+          >
+            ← Back to home
+          </Link>
+        </header>
 
-      <form className="flex gap-2">
-        <input
-          name="q"
-          defaultValue={term}
-          placeholder="Search by title, author, ISBN or subject"
-          className="flex-1 border rounded px-3 py-2"
-        />
-        <button className="bg-blue-600 text-white rounded px-4">Search</button>
-      </form>
+        {/* Search */}
+        <form className="flex flex-col gap-3 sm:flex-row" role="search">
+          <input
+            name="q"
+            defaultValue={term}
+            placeholder="Search by title, author, ISBN or subject"
+            aria-label="Search the catalogue"
+            className="flex-1 rounded-lg border border-amber-200 bg-white px-4 py-2.5 text-amber-950 placeholder:text-amber-800/70 shadow-md focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-950"
+          />
+          <button className="rounded-lg bg-amber-950 px-6 py-2.5 font-semibold text-white shadow-md transition-colors hover:bg-black focus:outline-none focus-visible:ring-4 focus-visible:ring-white">
+            Search
+          </button>
+        </form>
 
-      {books.length === 0 && <p className="text-gray-600">No titles found.</p>}
+        {books.length === 0 && (
+          <p className="rounded-xl bg-white p-5 shadow-md">
+            No titles found. Try a different title, author, ISBN or subject.
+          </p>
+        )}
 
-      <ul className="space-y-3">
-        {books.map((b) => (
-          <li key={b.bib_id} className="border rounded-lg p-4 bg-white">
-            <div className="flex justify-between gap-4">
-              <div>
-                <Link href={`/member/catalogue/${b.bib_id}`} className="font-semibold underline">{b.title}</Link>
-                <p className="text-sm text-gray-600">{b.authors || "Unknown author"}</p>
-                <p className="text-xs text-gray-500">
-                  {b.category} · ISBN {b.isbn}
-                </p>
-              </div>
-              <span
-                className={`text-sm font-medium whitespace-nowrap ${
-                  Number(b.available_copies) > 0 ? "text-green-700" : "text-red-600"
-                }`}
+        {/* Results */}
+        <ul className="space-y-4">
+          {books.map((b) => {
+            const inStock = Number(b.available_copies) > 0;
+            return (
+              <li
+                key={b.bib_id}
+                className="flex flex-wrap items-start justify-between gap-4 rounded-xl bg-white p-5 shadow-md"
               >
-                {b.available_copies} of {b.total_copies} available
-              </span>
-            </div>
-          </li>
-        ))}
-      </ul>
+                <div className="min-w-0 space-y-1">
+                  <Link
+                    href={`/member/catalogue/${b.bib_id}`}
+                    className="text-xl font-semibold text-amber-950 underline decoration-amber-400 underline-offset-4 hover:decoration-amber-950 focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-950"
+                  >
+                    {b.title}
+                  </Link>
+                  <p className="text-amber-900">
+                    {b.authors || "Unknown author"}
+                  </p>
+                  <p className="text-sm text-amber-900">
+                    {b.category}, ISBN {b.isbn}
+                  </p>
+                </div>
+                <span
+                  className={`whitespace-nowrap rounded-full px-3 py-1 text-sm font-semibold text-white ${
+                    inStock ? "bg-green-800" : "bg-red-700"
+                  }`}
+                >
+                  {b.available_copies} of {b.total_copies} available
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
     </main>
   );
 }

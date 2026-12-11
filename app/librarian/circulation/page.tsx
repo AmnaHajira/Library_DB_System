@@ -23,40 +23,71 @@ export default async function Circulation() {
     ORDER BY l.due_date`;
 
   return (
-    <main className="max-w-4xl mx-auto p-8 space-y-6 text-gray-900">
-      <Link href="/librarian" className="text-sm underline text-gray-600">← Back</Link>
-      <h1 className="text-2xl font-bold">Circulation desk</h1>
-      <CirculationForms />
+    <main className="min-h-screen bg-gradient-to-br from-yellow-300 via-amber-400 to-amber-900 p-6 sm:p-10 text-amber-950">
+      <div className="mx-auto max-w-4xl space-y-8">
+        {/* Top bar: title on the left, back button on the right */}
+        <header className="flex flex-wrap items-center justify-between gap-4">
+          <h1 className="text-3xl font-bold sm:text-4xl">Circulation desk</h1>
+          <Link
+            href="/librarian"
+            className="rounded-lg bg-amber-950 px-5 py-2.5 font-semibold text-white shadow-md transition-colors hover:bg-black focus:outline-none focus-visible:ring-4 focus-visible:ring-white"
+          >
+            ← Back to dashboard
+          </Link>
+        </header>
 
-      <h2 className="text-lg font-semibold">Books currently out</h2>
-      {loans.length === 0 ? (
-        <p className="text-gray-600">No books are currently issued.</p>
-      ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm border">
-            <thead className="bg-gray-100 text-left">
-              <tr>
-                <th className="p-2">Member</th><th className="p-2">Book</th>
-                <th className="p-2">Accession</th><th className="p-2">Issued</th>
-                <th className="p-2">Due</th>
-              </tr>
-            </thead>
-            <tbody>
-              {loans.map((l) => (
-                <tr key={l.loan_id} className="border-t">
-                  <td className="p-2">{l.full_name} ({l.erp_id})</td>
-                  <td className="p-2">{l.title}</td>
-                  <td className="p-2">{l.accession_no}</td>
-                  <td className="p-2">{l.issued}</td>
-                  <td className={`p-2 ${l.overdue ? "text-red-600 font-medium" : ""}`}>
-                    {l.due}{l.overdue ? " (overdue)" : ""}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+        {/* Issue and return forms */}
+        <section className="rounded-xl bg-white p-5 shadow-md sm:p-6">
+          <h2 className="mb-4 text-xl font-semibold">Issue or return a book</h2>
+          <CirculationForms />
+        </section>
+
+        {/* Books currently out */}
+        <section className="rounded-xl bg-white p-5 shadow-md sm:p-6">
+          <h2 className="mb-4 text-xl font-semibold">Books currently out</h2>
+
+          {loans.length === 0 ? (
+            <p className="text-amber-900">No books are currently issued.</p>
+          ) : (
+            <div className="overflow-x-auto rounded-lg border border-amber-200">
+              <table className="w-full text-left text-sm">
+                <thead className="bg-amber-950 text-white">
+                  <tr>
+                    <th className="p-3 font-semibold">Member</th>
+                    <th className="p-3 font-semibold">Book</th>
+                    <th className="p-3 font-semibold">Accession</th>
+                    <th className="p-3 font-semibold">Issued</th>
+                    <th className="p-3 font-semibold">Due</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {loans.map((l) => (
+                    <tr
+                      key={l.loan_id}
+                      className="border-t border-amber-100 odd:bg-white even:bg-amber-50"
+                    >
+                      <td className="p-3">
+                        {l.full_name} ({l.erp_id})
+                      </td>
+                      <td className="p-3">{l.title}</td>
+                      <td className="p-3">{l.accession_no}</td>
+                      <td className="p-3">{l.issued}</td>
+                      <td
+                        className={`p-3 ${
+                          l.overdue ? "font-semibold text-red-700" : ""
+                        }`}
+                      >
+                        {l.due}
+                        {l.overdue ? " (overdue)" : ""}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      </div>
     </main>
   );
 }

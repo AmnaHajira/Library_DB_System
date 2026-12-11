@@ -24,54 +24,122 @@ export default async function ManageCatalogue() {
     FROM book ORDER BY accession_no`;
 
   return (
-    <main className="max-w-5xl mx-auto p-8 space-y-6 text-gray-900">
-      <Link href="/librarian" className="text-sm underline text-gray-600">← Back</Link>
-      <h1 className="text-2xl font-bold">Manage catalogue</h1>
-      <AddBibForm />
+    <main className="min-h-screen bg-gradient-to-br from-yellow-300 via-amber-400 to-amber-900 p-6 sm:p-10 text-amber-950">
+      <div className="mx-auto max-w-5xl space-y-8">
+        {/* Top bar: back button on the left */}
+        <header className="flex flex-wrap items-center justify-between gap-4">
+          <h1 className="text-3xl font-bold sm:text-4xl">Manage catalogue</h1>
+          <Link
+            href="/librarian"
+            className="rounded-lg bg-amber-950 px-5 py-2.5 font-semibold text-white shadow-md transition-colors hover:bg-black focus:outline-none focus-visible:ring-4 focus-visible:ring-white"
+          >
+            ← Back to dashboard
+          </Link>
+        </header>
 
-      <div className="space-y-4">
-        {bibs.map((b) => {
-          const copies = books.filter((c) => c.bib_id === b.bib_id);
-          return (
-            <div key={b.bib_id} className="border rounded-lg p-4 bg-white space-y-3">
-              <div className="flex justify-between gap-4">
-                <div>
-                  <p className="font-semibold">{b.title}</p>
-                  <p className="text-sm text-gray-600">{b.authors} · ISBN {b.isbn ?? "n/a"}</p>
-                  <p className="text-xs text-gray-500">{b.available_copies} of {b.total_copies} available</p>
+        {/* Add a new title */}
+        <section className="rounded-xl bg-white p-5 shadow-md sm:p-6">
+          <h2 className="mb-4 text-xl font-semibold">Add a new title</h2>
+          <AddBibForm />
+        </section>
+
+        {/* Existing titles */}
+        <section className="space-y-5" aria-label="Titles in the catalogue">
+          {bibs.length === 0 && (
+            <p className="rounded-xl bg-white p-5 shadow-md">
+              The catalogue is empty. Add your first title above.
+            </p>
+          )}
+
+          {bibs.map((b) => {
+            const copies = books.filter((c) => c.bib_id === b.bib_id);
+            return (
+              <article
+                key={b.bib_id}
+                className="space-y-4 rounded-xl bg-white p-5 shadow-md sm:p-6"
+              >
+                {/* Title info on the left, delete on the right */}
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                  <div className="min-w-0 space-y-1">
+                    <h2 className="text-xl font-semibold">{b.title}</h2>
+                    <p className="text-amber-900">
+                      {b.authors || "Author not listed"}
+                    </p>
+                    <p className="text-sm text-amber-900">
+                      ISBN: {b.isbn ?? "n/a"}
+                    </p>
+                    <p className="inline-block rounded-full bg-amber-100 px-3 py-1 text-sm font-medium">
+                      {b.available_copies} of {b.total_copies} available
+                    </p>
+                  </div>
+                  <ActionButton
+                    url="/api/librarian/bibs"
+                    method="DELETE"
+                    body={{ bibId: b.bib_id }}
+                    label="Delete title"
+                    className="bg-red-700 text-white"
+                    confirmText={`Delete "${b.title}"?`}
+                  />
                 </div>
-                <ActionButton url="/api/librarian/bibs" method="DELETE" body={{ bibId: b.bib_id }}
-                              label="Delete title" className="bg-red-600"
-                              confirmText={`Delete "${b.title}"?`} />
-              </div>
 
-              {copies.length > 0 && (
-                <table className="w-full text-sm border">
-                  <thead className="bg-gray-100 text-left">
-                    <tr><th className="p-2">Accession</th><th className="p-2">Shelf</th>
-                        <th className="p-2">Status</th><th className="p-2">Price</th><th className="p-2"></th></tr>
-                  </thead>
-                  <tbody>
-                    {copies.map((c) => (
-                      <tr key={c.book_id} className="border-t">
-                        <td className="p-2">{c.accession_no}{c.is_reference ? " (ref)" : ""}</td>
-                        <td className="p-2">{c.shelf_location}</td>
-                        <td className="p-2">{c.status}</td>
-                        <td className="p-2">Rs. {Number(c.price)}</td>
-                        <td className="p-2">
-                          <ActionButton url="/api/librarian/books" method="DELETE"
-                                        body={{ bookId: c.book_id }} label="Delete"
-                                        className="bg-red-600" confirmText={`Delete copy ${c.accession_no}?`} />
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              )}
-              <AddCopyForm bibId={b.bib_id} />
-            </div>
-          );
-        })}
+                {/* Copies table */}
+                {copies.length > 0 ? (
+                  <div className="overflow-x-auto rounded-lg border border-amber-200">
+                    <table className="w-full text-left text-sm">
+                      <thead className="bg-amber-950 text-white">
+                        <tr>
+                          <th className="p-3 font-semibold">Accession</th>
+                          <th className="p-3 font-semibold">Shelf</th>
+                          <th className="p-3 font-semibold">Status</th>
+                          <th className="p-3 font-semibold">Price</th>
+                          <th className="p-3 font-semibold">
+                            <span className="sr-only">Actions</span>
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {copies.map((c) => (
+                          <tr
+                            key={c.book_id}
+                            className="border-t border-amber-100 odd:bg-white even:bg-amber-50"
+                          >
+                            <td className="p-3">
+                              {c.accession_no}
+                              {c.is_reference ? " (reference)" : ""}
+                            </td>
+                            <td className="p-3">{c.shelf_location}</td>
+                            <td className="p-3">{c.status}</td>
+                            <td className="p-3">Rs. {Number(c.price)}</td>
+                            <td className="p-3 text-right">
+                              <ActionButton
+                                url="/api/librarian/books"
+                                method="DELETE"
+                                body={{ bookId: c.book_id }}
+                                label="Delete"
+                                className="bg-red-700 text-white"
+                                confirmText={`Delete copy ${c.accession_no}?`}
+                              />
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                ) : (
+                  <p className="text-sm text-amber-900">
+                    No copies yet. Add one below.
+                  </p>
+                )}
+
+                {/* Add a copy */}
+                <div className="rounded-lg bg-amber-50 p-4">
+                  <h3 className="mb-3 font-semibold">Add a copy</h3>
+                  <AddCopyForm bibId={b.bib_id} />
+                </div>
+              </article>
+            );
+          })}
+        </section>
       </div>
     </main>
   );
